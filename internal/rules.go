@@ -3,9 +3,9 @@ package internal
 import (
 	"fmt"
 	"os"
+	"strings"
 
-	"github.com/stretchr/testify/assert/yaml"
-	"go.yaml.in/yaml/v3"
+	"gopkg.in/yaml.v3"
 )
 
 type RawRule struct {
@@ -34,5 +34,16 @@ func ParseYaml(path string) (RawConfig, error) {
 	err = yaml.Unmarshal(data, &config)
 	if err != nil {
 		return config, fmt.Errorf("Error unmarshal yaml file: %w", err)
+	}
+	return config, nil
+}
+
+func CheckDefaultAction(action string) (string, error) {
+	action = strings.ToUpper(strings.TrimSpace(action))
+	switch action {
+	case "ALLOW":
+		return action, nil
+	case "DROP":
+		return action, nil
 	}
 }
