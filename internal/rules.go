@@ -45,5 +45,7 @@ func CheckDefaultAction(action string) (string, error) {
 		return action, nil
 	case "DROP":
 		return action, nil
+	default:
+		return "", fmt.Errorf("invalid action: %q", action)
 	}
 }
