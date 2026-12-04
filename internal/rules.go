@@ -22,5 +22,8 @@ func CheckRule(packet Packet, rules []Rule) string {
 		if rule.DstPort != packet.DstPort {
 			continue
 		}
+
+		return "ALLOW"
 	}
+
 }
