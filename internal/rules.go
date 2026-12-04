@@ -9,9 +9,9 @@ type Packet struct {
 }
 
 type Rule struct {
-	Action   string
-	Protocol string
-	DstPort  uint16
+	Action   string `yaml:"action"`
+	Protocol string `yaml:"protocol"`
+	DstPort  uint16 `yaml:"dst_port"`
 }
 
 func CheckRule(packet Packet, rules []Rule) string {
