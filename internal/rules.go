@@ -30,5 +30,9 @@ func CheckRule(packet Packet, rules RulesConfig) string {
 
 		return rule.Action
 	}
-	return rules.DefaultAction
+	if rules.DefaultAction != "" {
+		return rules.DefaultAction
+	} else {
+		return "DROP"
+	}
 }
