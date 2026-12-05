@@ -8,14 +8,19 @@ type Packet struct {
 	Protocol string
 }
 
+type RulesConfig struct {
+	DefaultAction string `yaml:"default_action"`
+	Rules         []Rule
+}
+
 type Rule struct {
 	Action   string `yaml:"action"`
 	Protocol string `yaml:"protocol"`
 	DstPort  uint16 `yaml:"dst_port"`
 }
 
-func CheckRule(packet Packet, rules []Rule) string {
-	for _, rule := range rules {
+func CheckRule(packet Packet, rules RulesConfig) string {
+	for _, rule := range rules.Rules {
 		if rule.Protocol != packet.Protocol {
 			continue
 		}
@@ -23,7 +28,7 @@ func CheckRule(packet Packet, rules []Rule) string {
 			continue
 		}
 
-		return "ALLOW"
+		return rule.Action
 	}
-
+	return rules.DefaultAction
 }
