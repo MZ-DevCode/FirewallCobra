@@ -28,6 +28,11 @@ func main() {
 	blacklist := internal.ReadBlacklist("blacklist.txt")
 	log.Print("Loaded blacklist succesfully")
 
+	rulesConf, err := internal.LoadRules()
+	if err != nil {
+		log.Fatalf("error: %v", err)
+	}
+
 	log.Printf("TUN interface %s is running", ifce.Name())
 
 	packet := make([]byte, 1500)
@@ -121,6 +126,26 @@ func main() {
 			continue
 		}
 
+		pkt := internal.Packet{
+			SrcIP:    srcIPInt,
+			DstIP:    dstIPInt,
+			SrcPort:  srcPort,
+			DstPort:  dstPort,
+			Protocol: protocol,
+		}
+
+		decision := internal.CheckRule(pkt, rulesConf)
+
+		if decision == "DROP" {
+			fmt.Printf("[RULE] dropped %s %s:%d -> %s:%d\n",
+				protocol,
+				net.IPv4(srcIP[0], srcIP[1], srcIP[2], srcIP[3]),
+				srcPort,
+				net.IPv4(dstIP[0], dstIP[1], dstIP[2], dstIP[3]),
+				dstPort,
+			)
+			continue
+		}
 		info, exists := tracker.Observe(
 			srcIPInt,
 			dstIPInt,

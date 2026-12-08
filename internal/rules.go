@@ -27,7 +27,7 @@ type Rule struct {
 
 var cfg RulesConfig
 
-func LoadRules(path string) (RulesConfig, error) {
+func LoadRules() (RulesConfig, error) {
 	data, err := os.ReadFile("rules.yaml")
 	if err != nil {
 		return RulesConfig{}, err
