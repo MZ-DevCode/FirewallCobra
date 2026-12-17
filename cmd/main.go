@@ -60,6 +60,9 @@ func main() {
 		}
 
 		ihl := int(packet[0]&0x0F) * 4
+		if ihl > n {
+			continue
+		}
 		ttl := packet[8]
 		protocolCode := packet[9]
 
