@@ -40,7 +40,7 @@ func LoadRules() (RulesConfig, error) {
 	return cfg, nil
 }
 
-func CheckRule(packet Packet, rules RulesConfig) string {
+func CheckRule(packet Packet, rules RulesConfig) (string, error) {
 	for _, rule := range rules.Rules {
 		if rule.Protocol != packet.Protocol {
 			continue
@@ -48,12 +48,15 @@ func CheckRule(packet Packet, rules RulesConfig) string {
 		if rule.DstPort != packet.DstPort {
 			continue
 		}
+		if rule.Action != "DROP" && rule.Action != "ALLOW" {
+			return "error", err
+		}
 
-		return rule.Action
+		return rule.Action, nil
 	}
 	if rules.DefaultAction != "" {
-		return rules.DefaultAction
+		return rules.DefaultAction, nil
 	} else {
-		return "DROP"
+		return "DROP", nil
 	}
 }
