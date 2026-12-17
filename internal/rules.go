@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"fmt"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -49,7 +50,7 @@ func CheckRule(packet Packet, rules RulesConfig) (string, error) {
 			continue
 		}
 		if rule.Action != "DROP" && rule.Action != "ALLOW" {
-			return "error", err
+			return "", fmt.Errorf("invalid rule action: %s", rule.Action)
 		}
 
 		return rule.Action, nil
