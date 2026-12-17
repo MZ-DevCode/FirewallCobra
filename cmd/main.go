@@ -79,6 +79,9 @@ func main() {
 		case 1:
 			protocol = "ICMP"
 		case 6:
+			if len(transportLayer) < 20 {
+				continue
+			}
 			protocol = "TCP"
 			srcPort = binary.BigEndian.Uint16(transportLayer[0:2])
 			dstPort = binary.BigEndian.Uint16(transportLayer[2:4])
@@ -114,6 +117,10 @@ func main() {
 			}
 
 		case 17:
+			if len(transportLayer) < 8 {
+				continue
+			}
+
 			protocol = "UDP"
 			srcPort = binary.BigEndian.Uint16(transportLayer[0:2])
 			dstPort = binary.BigEndian.Uint16(transportLayer[2:4])
