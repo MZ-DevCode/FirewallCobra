@@ -21,13 +21,14 @@ type Conntrack struct {
 	timeout time.Duration
 }
 
-func NewConntrack( /*timeout time.Duration*/ ) *Conntrack {
-	/*	if timeout <= 0 {
+func NewConntrack(timeout time.Duration) *Conntrack {
+	if timeout <= 0 {
 		timeout = time.Minute * 2
-		}*/
+	}
+
 	return &Conntrack{
 		entries: make(map[ConntrackKey]ConntrackInfo),
-		/* 	timeout: timeout, */
+		timeout: timeout,
 	}
 }
 
@@ -41,6 +42,7 @@ func (ct *Conntrack) Observe(SrcIP, DstIP uint32, SrcPort, DstPort uint16, proto
 	}
 
 	val, ok := ct.entries[key]
+
 	if !ok {
 		val = ConntrackInfo{
 			State: "SEEN",
@@ -53,5 +55,12 @@ func (ct *Conntrack) Observe(SrcIP, DstIP uint32, SrcPort, DstPort uint16, proto
 	ct.entries[key] = val
 
 	return val, !ok
+}
 
+func (ct *Conntrack) Cleanup() {
+	for key, val := range ct.entries {
+		if time.Since(val.Timestamp) > ct.timeout {
+			delete(ct.entries, key)
+		}
+	}
 }

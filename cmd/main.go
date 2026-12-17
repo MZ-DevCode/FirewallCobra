@@ -59,8 +59,8 @@ func main() {
 			continue
 		}
 
-		ihl := int(packet[0]&0x0F) * 4
-		if ihl > n {
+		ihl := int(packet[0]&0x0F) * 4 // Internet Header Lengt - lenght ipv4 header
+		if ihl > n || ihl < 20 {
 			continue
 		}
 		ttl := packet[8]
@@ -69,7 +69,7 @@ func main() {
 		srcIP := packet[12:16]
 		dstIP := packet[16:20]
 
-		transportLayer := packet[ihl:]
+		transportLayer := packet[ihl:n]
 
 		var protocol string = "OTHER"
 		var srcPort uint16 = 0
@@ -78,7 +78,7 @@ func main() {
 		switch protocolCode {
 		case 1:
 			protocol = "ICMP"
-		case 6:
+		case 6: // TCP layer
 			if len(transportLayer) < 20 {
 				continue
 			}
@@ -116,7 +116,7 @@ func main() {
 				flagsStr = activeFlags[0]
 			}
 
-		case 17:
+		case 17: //UDP layer
 			if len(transportLayer) < 8 {
 				continue
 			}
