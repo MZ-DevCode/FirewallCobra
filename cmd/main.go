@@ -147,7 +147,11 @@ func main() {
 			Protocol: protocol,
 		}
 
-		decision := internal.CheckRule(pkt, rulesConf)
+		decision, err := internal.CheckRule(pkt, rulesConf)
+		if err != nil {
+			log.Printf("Rule error: %v", err)
+			continue
+		}
 		tracker.Cleanup()
 
 		if decision == "DROP" {
