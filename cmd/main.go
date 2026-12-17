@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -36,7 +37,9 @@ func main() {
 	log.Printf("TUN interface %s is running", ifce.Name())
 
 	packet := make([]byte, 1500)
-	tracker := internal.NewConntrack()
+
+	tracker := internal.NewConntrack(2 * time.Minute)
+
 	var packetNum int = 0
 
 	var flagsStr string
@@ -145,6 +148,7 @@ func main() {
 		}
 
 		decision := internal.CheckRule(pkt, rulesConf)
+		tracker.Cleanup()
 
 		if decision == "DROP" {
 			fmt.Printf("[RULE] dropped %s %s:%d -> %s:%d\n",
