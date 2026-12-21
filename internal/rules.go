@@ -1,7 +1,9 @@
 package internal
 
 import (
+	"encoding/binary"
 	"fmt"
+	"net"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -24,6 +26,7 @@ type Rule struct {
 	Action   string `yaml:"action"`
 	Protocol string `yaml:"protocol"`
 	DstPort  uint16 `yaml:"dst_port"`
+	CIDR     string `yaml:"cidr"`
 }
 
 var cfg RulesConfig
@@ -38,6 +41,7 @@ func LoadRules() (RulesConfig, error) {
 	if err != nil {
 		return RulesConfig{}, err
 	}
+
 	return cfg, nil
 }
 
@@ -52,7 +56,15 @@ func CheckRule(packet Packet, rules RulesConfig) (string, error) {
 		if rule.Action != "DROP" && rule.Action != "ALLOW" {
 			return "", fmt.Errorf("invalid rule action: %s", rule.Action)
 		}
-
+		ip_rule := make(net.IP, 4)
+		_, network, err := net.ParseCIDR(rule.CIDR)
+		if err != nil {
+			return "", fmt.Errorf("invalid CIDR %q: %w", rule.CIDR, err)
+		}
+		binary.BigEndian.PutUint32(ip_rule, packet.DstIP)
+		if network.Contains(ip_rule) == false {
+			continue
+		}
 		return rule.Action, nil
 	}
 	if rules.DefaultAction != "" {
