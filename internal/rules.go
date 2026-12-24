@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -42,12 +43,22 @@ func LoadRules() (RulesConfig, error) {
 		return RulesConfig{}, err
 	}
 
+	cfg.DefaultAction = strings.TrimSpace(strings.ToUpper(cfg.DefaultAction))
+	for i := range cfg.Rules {
+		r := &cfg.Rules[i]
+		r.Action = strings.TrimSpace(strings.ToUpper(r.Action))
+		r.Protocol = strings.TrimSpace(strings.ToUpper(r.Protocol))
+	}
+
 	return cfg, nil
 }
 
 func CheckRule(packet Packet, rules RulesConfig) (string, error) {
 	for _, rule := range rules.Rules {
 		if rule.Protocol != packet.Protocol {
+			continue
+		}
+		if rule.DstPort != 0 {
 			continue
 		}
 		if rule.DstPort != packet.DstPort {
