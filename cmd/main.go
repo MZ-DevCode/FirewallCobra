@@ -26,7 +26,10 @@ func main() {
 
 	defer file.Close()
 
-	blacklist := internal.ReadBlacklist("blacklist.txt")
+	blacklist, err := internal.ReadBlacklist("blacklist.txt")
+	if err != nil {
+		log.Print("Error opening blacklist")
+	}
 	log.Print("Loaded blacklist succesfully")
 
 	rulesConf, err := internal.LoadRules()
@@ -133,9 +136,9 @@ func main() {
 		srcIPInt := binary.BigEndian.Uint32(srcIP)
 		dstIPInt := binary.BigEndian.Uint32(dstIP)
 
-		if blacklist[srcIPInt] {
-			srcIPNet := net.IPv4(srcIP[0], srcIP[1], srcIP[2], srcIP[3])
-			fmt.Printf("[IP] blocked ip: %s\n", srcIPNet)
+		if blacklist[dstIPInt] {
+			dstIPNet := net.IPv4(dstIP[0], dstIP[1], dstIP[2], dstIP[3])
+			fmt.Printf("[IP] blocked destination: %s\n", dstIPNet)
 			continue
 		}
 

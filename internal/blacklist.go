@@ -12,14 +12,14 @@ import (
 
 var networks []*net.IPNet
 
-func ReadBlacklist(filename string) map[uint32]bool {
+func ReadBlacklist(filename string) (map[uint32]bool, error) {
 	blacklist := make(map[uint32]bool)
 	networks = nil
 
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Println(err)
-		return blacklist
+		return blacklist, err
 	}
 	defer file.Close()
 
@@ -60,5 +60,5 @@ func ReadBlacklist(filename string) map[uint32]bool {
 		log.Printf("Error reading blacklist: %v", err)
 	}
 
-	return blacklist
+	return blacklist, nil
 }
